@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Invasores Espaciales</title>
+</head>
+<body>
+    <style type="text/css">
+        #espacio {
+            background-image: url("img/espacio2.jpg");
+            width: 900px;
+            height: 700px;
+            position: relative;
+            margin: 0 auto;
+            border: 2px solid #fff;
+            background-size: cover;
+        }
+        .nave {
+            position: absolute;
+            background-image: url("img/nave.png");
+            width: 70px;
+            height: 80px;
+            background-size: contain;
+            background-repeat: no-repeat;
+        }
+        .alien {
+            position: absolute;
+            background-image: url("img/alien.png");
+            width: 70px;
+            height: 75px;
+            background-size: contain;
+            background-repeat: no-repeat;
+        }
+        .proyectil {
+            position: absolute;
+            background-color: #fff;
+            width: 5px;
+            height: 15px;
+        }
+    </style>
+    <div id="espacio">
+        <div id="naves"></div>
+        <div id="aliens"></div>
+        <div id="proyectiles"></div> 
+    </div>
+
+    <script type="text/javascript">
+        var nave = {
+            izquierda: 450,
+            arriba: 620
+        };
+
+        var alienigenas = [
+            {izquierda: 100, arriba: 100},
+            {izquierda: 250, arriba: 100},
+            {izquierda: 400, arriba: 100},
+            {izquierda: 550, arriba: 100},
+            {izquierda: 700, arriba: 100},
+            {izquierda: 175, arriba: 175},
+        ];
+        
+        var proyectiles = [];
+        var direccionAlienigenas = 1;
+
+        function dibujaNave(){
+            var contenido = "<div class='nave' style='left:"+nave.izquierda+"px; top:"+nave.arriba+"px'></div>";
+            document.getElementById("naves").innerHTML = contenido;
+        }
+        
+        function dibujaAlienigenas(){
+            var contenido = "";
+            for(var x = 0; x < alienigenas.length; x++){
+                contenido += "<div class='alien' style='left:"+alienigenas[x].izquierda+"px; top:"+alienigenas[x].arriba+"px'></div>";
+            }
+            document.getElementById("aliens").innerHTML = contenido;
+        }
+        
+        function dibujaProyectiles(){
+            var contenido = "";
+            for(var i = 0; i < proyectiles.length; i++){
+                contenido += "<div class='proyectil' style='left:"+proyectiles[i].izquierda+"px; top:"+proyectiles[i].arriba+"px'></div>";
+            }
+            document.getElementById("proyectiles").innerHTML = contenido;
+        }
+
+        function mueveProyectiles(){
+            for(var i = 0; i < proyectiles.length; i++){
+                proyectiles[i].arriba -= 10;
+            }
+        }
+        
+        function mueveAlienigenas(){
+            
+            var debeCambiarDireccion = false;
+
+            for(var i = 0; i < alienigenas.length; i++){
+                alienigenas[i].izquierda += 4 * direccionAlienigenas;
+                
+                if(alienigenas[i].izquierda >= 830 || alienigenas[i].izquierda <= 0){
+                    debeCambiarDireccion = true;
+                }
+            }
+            
+            if(debeCambiarDireccion){
+                direccionAlienigenas *= -1;
+            }
+        }
+        
+        document.onkeydown = function(e){
+            const limiteArriba = 700 - (700 / 3);
+            const limiteAbajo = 700 - 80;
+
+            if(e.keyCode === 37){ // Izquierda
+                if(nave.izquierda > 0){
+                    nave.izquierda -= 20;
+                }
+            }
+            if(e.keyCode === 39){ // Derecha
+                if(nave.izquierda < (900 - 70)){
+                    nave.izquierda += 20;
+                }
+            }
+            if(e.keyCode === 38){ // Arriba
+                if(nave.arriba > limiteArriba){
+                    nave.arriba -= 20;
+                }
+            }
+            if(e.keyCode === 40){ // Abajo
+                if(nave.arriba < limiteAbajo){
+                    nave.arriba += 20;
+                }
+            }
+            if(e.keyCode === 32){ // Disparar con la barra espaciadora
+                proyectiles.push({
+                    izquierda: nave.izquierda + 32,
+                    arriba: nave.arriba - 10
+                });
+            }
+        }
+
+        function gameLoop(){
+            mueveProyectiles();
+            dibujaProyectiles();
+            mueveAlienigenas();
+            dibujaNave();
+            dibujaAlienigenas();
+            setTimeout(gameLoop, 20);
+        }
+
+        gameLoop();
+    </script>
+</body>
+</html>
